@@ -1,0 +1,19 @@
+# Local validation logs, check directories, libraries, and source archives
+.local/
+*.Rcheck/
+perceptdelta_*.tar.gz
+.Rhistory
+.RData
+.Rproj.user/
+
+# Real manuscript inputs/outputs and respondent audit records never enter Git
+*AnnualMetrics*.csv
+merged_v*.xlsx
+nMAE_by_variable_*.xlsx
+selected_multi_region_*.csv
+selected_multi_region_*.xlsx
+output_*/
+inst/doc
+
+# Development plan and record (kept locally, not in the repository)
+IMPLEMENTATION_PLAN.md

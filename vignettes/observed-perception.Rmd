@@ -1,0 +1,522 @@
+---
+title: "Observed trends versus perceptions"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Observed trends versus perceptions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5, dpi = 80)
+```
+
+This vignette runs the full workflow on synthetic annual series and survey
+responses: describe the study, assign instrumental categories, match
+respondents to the periods they experienced, and compare delta summaries
+with perception null distributions.
+
+## Method
+
+Survey respondents were asked, for example, "has it gotten hotter or cooler
+overall?" and answered on a scale from 1 ("much cooler") through 4 ("about
+the same") to 7 ("much hotter"). To compare these answers with weather
+records, the package puts the records on the same 1-7 scale:
+
+1. **Trend.** For a temperature series, it measures the trend over the
+   period a respondent has lived locally, for example 1990-2025.
+2. **Simulated trends.** A fitted ARIMA model without deterministic drift
+   defines the instrumental null. Each window is cut from the same
+   full-record simulated trajectories, so all windows of a series share one
+   set of simulations. Differencing is selected automatically, so
+   trajectories may contain stochastic trends.
+3. **Category.** Let `p` be the proportion of simulated window trends at or
+   below the observed trend, after applying the survey orientation. The
+   **instrumental category** is `floor(7 * p) + 1`, capped at 7. Category 4
+   is the central probability interval: a trend typical of the null, not
+   necessarily a zero trend.
+
+For each respondent, the package then computes **delta = answer -
+instrumental category**. Positive deltas mean the respondent's answer is
+higher on the scale than the instruments indicate. The deltas are
+summarised over respondents and compared with simulated surveys, which
+keep instrumental categories fixed while randomising answers under
+specified probability distributions.
+
+The scale does not have to have seven categories; see
+[Other answer scales](#other-answer-scales) below.
+
+## The example data
+
+`example_inputs` contains one fictional county, two annual temperature
+variables for 1952-2025, and 300 synthetic respondent records. These are
+not observed measurements or responses.
+
+```{r setup}
+library(perceptdelta)
+str(example_inputs, max.level = 1)
+```
+
+## Step 1: describe the study
+
+Pass tables of instrumental variables, survey questions, and locations to
+`build_analysis_config()`.
+
+**Variables.** One row per instrumental variable:
+
+* `Variable`: its name, exactly as in your annual data. The package uses
+  this name everywhere: to read the values, to link the variable to its
+  survey question, and in all results.
+* `Unit`, and optionally `Source` (where the data come from);
+* `SurveyQuestions`: the identifier of the survey question it is compared
+  with, a short label such as `"SC6"`;
+* `Pmetric`: the survey column holding the answers to that question;
+* `Direction`: `1` if an increase in the variable points towards the
+  highest answer, `-1` if it points towards the lowest answer.
+
+```{r}
+example_inputs$variables
+```
+
+**Survey questions.** The identifier and the question text, which is used
+in figure titles.
+
+```{r}
+example_inputs$survey_questions
+```
+
+**Locations.** One row per location. `SurveyMatchMode = "state_county"`
+compares respondents from the same state and county; `"state"` uses every
+respondent in the state. `FileName` names the location's annual CSV file.
+
+```{r}
+example_inputs$locations
+```
+
+The `survey_columns` argument names four columns of your survey data:
+respondent identifier, state, county, and years lived or worked locally.
+
+```{r}
+cfg <- build_analysis_config(
+  variables = example_inputs$variables,
+  survey_questions = example_inputs$survey_questions,
+  locations = example_inputs$locations,
+  survey_columns = list(
+    id_column = "survey_id",
+    state_column = "state",
+    county_column = "county",
+    duration_column = "duration_years"
+  )
+)
+```
+
+`cfg$comparisons` lists the comparisons the analysis will make. A
+comparison is one variable against one survey answer column in one state.
+
+```{r}
+cfg$comparisons[, c("Variable", "State", "SurveyQuestions", "Pmetric")]
+```
+
+### A larger configuration
+
+The manuscript compared 86 county variables with 16 heat, drought, and fire
+questions. The tables below follow the same layout with five of those
+variables. They show two features you may need:
+
+* **Negative `Direction`.** More frost days point towards "much less
+  frequently hot" (answer 1). More precipitation, on a scale from "much
+  wetter" (1) to "much drier" (7), also points towards answer 1.
+* **`response_overrides`.** Question SC17 asks about the start of
+  snowfall or rainfall, and different states answered it in different
+  survey columns: rain timing in SC, snow timing in NV, and both in ID. The
+  override gives Idaho two comparisons for the same variable. For a listed
+  variable, overrides replace the default answer column in every state, so
+  include every applicable state.
+
+Extra columns, such as `Important` here, are kept in `cfg$variables` for
+your own use.
+
+```{r}
+manuscript_style <- build_analysis_config(
+  variables = data.frame(
+    Variable = c("meananomanntemp", "frostdays", "annualanomprecip", "preciponsetwydoy", "fireweatherdays_erc"),
+    Unit = c("degC", "days", "mm", "water year day", "days"),
+    Source = c("nclim", "nclim", "era5land", "era5land", "cems"),
+    SurveyQuestions = c("SC6", "SC7a", "SC15", "SC17", "SC22"),
+    Pmetric = c("h1_mag", "h3_freq", "d1_mag", "z_d9_snow_tim", "f1_freq"),
+    Direction = c(1L, -1L, -1L, 1L, 1L),
+    Important = c(TRUE, FALSE, TRUE, FALSE, TRUE)
+  ),
+  survey_questions = data.frame(
+    SurveyQuestions = c("SC6", "SC7a", "SC15", "SC17", "SC22"),
+    Question = c(
+      "Has it gotten hotter or cooler overall?",
+      "How frequently is it hotter during the summer?",
+      "Has it gotten wetter or drier overall?",
+      "Has there been a change in when snowfall/rainfall starts during the year?",
+      "Has fire become less common or more common overall?"
+    )
+  ),
+  locations = data.frame(
+    LocationID = c("SC_ALLENDALE", "ID_LATAH", "NV_ELKO"),
+    Region = c("Allendale County, SC", "Latah County, ID", "Elko County, NV"),
+    State = c("SC", "ID", "NV"),
+    County = c("Allendale", "Latah", "Elko"),
+    SurveyMatchMode = c("state", "state_county", "state_county"),
+    FileName = c("AllendaleAnnualMetrics.csv", "LatahAnnualMetrics.csv", "ElkoAnnualMetrics.csv")
+  ),
+  response_overrides = data.frame(
+    Variable = "preciponsetwydoy",
+    SurveyQuestions = "SC17",
+    State = c("SC", "NV", "ID", "ID"),
+    Pmetric = c("z_d8_rain_tim", "z_d9_snow_tim", "z_d8_rain_tim", "z_d9_snow_tim")
+  )
+)
+
+# The SC17 comparisons: one per state, two in Idaho
+manuscript_style$comparisons[manuscript_style$comparisons$SurveyQuestions == "SC17", c("Variable", "State", "Pmetric")]
+manuscript_style$survey_category_direction
+```
+
+### Other answer scales
+
+Answers are categories `1` to `n_categories`, labelled `Q1`, `Q2`, and so
+on. The default is the seven-category scale used above. Two settings
+describe the scale, and both are arguments of `build_analysis_config()`:
+
+* `n_categories`: the number of answer categories (default 7).
+* `neutral_categories`: the answers that mean "no change". By default this
+  is the middle answer of an odd scale (4 of 7) or the two middle answers
+  of an even scale (3 and 4 of 6). Answers below the neutral categories
+  count as "negative" and answers above them as "positive".
+
+```{r}
+default_neutral_categories(7)
+default_neutral_categories(6)
+
+# A six-category survey whose neutral answers are 3 and 4 (the default)
+cfg6 <- build_analysis_config(
+  example_inputs$variables, example_inputs$survey_questions, example_inputs$locations,
+  n_categories = 6
+)
+cfg6$neutral_categories
+
+# The same survey with only answer 3 treated as neutral
+cfg6b <- build_analysis_config(
+  example_inputs$variables, example_inputs$survey_questions, example_inputs$locations,
+  n_categories = 6, neutral_categories = 3
+)
+cfg6b$neutral_categories
+```
+
+The neutral categories are used in three places:
+
+* the **direction summaries** (`calculate_directional_alignment()`), which
+  reduce every category to negative, neutral, or positive;
+* the **flip rate**, the share of respondents whose answer and instrumental
+  category lie on opposite sides of the neutral categories;
+* the **Mann-Kendall significance categories**: a significant decrease
+  falls below the neutral categories, a significant increase above them,
+  and anything else in them.
+
+The instrumental categories themselves always use
+`floor(n_categories * p) + 1`, and nMAE and nMBE are divided by
+`n_categories - 1`, so they still range from 0 to 1 and -1 to 1.
+
+## Step 2: read the annual data
+
+Each location has one CSV file with a year column (`wateryear` by default)
+and one column per variable, named as in the `Variable` column. Here we
+write the example values to a temporary folder.
+
+```{r}
+input_dir <- file.path(tempdir(), "annual_metrics")
+dir.create(input_dir, showWarnings = FALSE)
+write.csv(example_inputs$annual_metrics, file.path(input_dir, "ExampleAnnualMetrics.csv"), row.names = FALSE)
+```
+
+`select_analysis_variables()` chooses the variables (all of them here, or
+by survey question or name), and `prepare_selected_series()` reads them.
+Every trend window ends in the same final year: the earliest of the
+series' last observed years, capped at `final_year_target`. Windows start
+in each of `start_years`, here 1952-2025, 1953-2025, ..., 2011-2025.
+
+```{r}
+sel <- select_analysis_variables(cfg)
+prep <- prepare_selected_series(
+  sel, input_dir,
+  final_year_target = 2025, start_years = 1952:2011, years = 1952:2025
+)
+prep$combo_df # one row per series (location and variable)
+prep$final_year
+```
+
+If your year column has another name, pass it as `year_column`, for
+example `year_column = "year"`. If your values are already in R, pass them
+as `annual_data` instead of a folder: a data frame in long format with
+columns `LocationID`, `Variable`, the year column, and `value`.
+
+```{r}
+long <- tidyr::pivot_longer(example_inputs$annual_metrics, -"wateryear",
+  names_to = "Variable", values_to = "value"
+)
+long$LocationID <- "EX_COUNTY"
+prep_from_data <- prepare_selected_series(sel,
+  final_year_target = 2025, start_years = 1952:2011, years = 1952:2025,
+  annual_data = long
+)
+all.equal(prep_from_data$series_long, prep$series_long)
+```
+
+## Step 3: categorise the observed trends
+
+`analyze_instrumental_series()` does the instrumental part for one series:
+
+1. It fits a non-seasonal ARIMA model to the whole record, excluding
+   deterministic drift and allowing a mean term where applicable.
+2. It simulates `n_sims` series from that model.
+3. For every window, it compares the observed trend with the trends of the
+   same window in the simulated series, and assigns a category from 1 to
+   `n_categories`.
+
+Observed and simulated trends are multiplied by the variable's `Direction`
+before category assignment. Stored trend values keep the variable's own
+sign. The random seed of each series is derived from its location, source,
+variable name, and `base_seed` (`seed_for_series()`), so the same inputs and
+settings give the same results.
+
+`run_series_jobs()` runs this for every series. The manuscript used 5000
+simulated series (the default); this example uses 200 to run quickly. With
+another answer scale, also pass `n_categories = cfg$n_categories` and
+`neutral_categories = cfg$neutral_categories`.
+
+```{r}
+jobs <- run_series_jobs(prep$combo_df, function(row) {
+  analyze_instrumental_series(
+    prep$series_long, row$Region, row$Source, row$Variable,
+    final_year = prep$final_year, start_years = prep$start_years_use,
+    n_sims = 200, boot_method = "gaussian", base_seed = 2025,
+    survey_category_direction = cfg$survey_category_direction
+  )
+}, parallel_workers = 1)
+inst <- combine_instrumental_results(jobs)
+```
+
+`inst$summary_df` has one row per series and window:
+
+* `trend_<method>`: the observed trend of each method (per decade for the
+  slopes), for example `trend_sen_slope`;
+* `mk_p_value`: the Mann-Kendall p-value of the trend;
+* `category_<method>`: the instrumental category from each trend method,
+  for example `category_sen_slope` (used by default in Step 4);
+* `category_mk_pvalue`: the Mann-Kendall significance category.
+
+```{r}
+head(inst$summary_df[, c(
+  "Variable", "period", "trend_sen_slope", "mk_p_value",
+  "category_sen_slope", "category_ols_slope"
+)])
+inst$diagnostics_df # the fitted ARIMA model of each series
+```
+
+The example runs the series one after another (`parallel_workers = 1`).
+By default `run_series_jobs()` shares the series among 4 background R
+sessions; set `parallel_workers` to the number of cores you want to use and
+supply `export = list(prep = prep, cfg = cfg)`, because the example's
+function refers to these objects. A single series (one variable at one
+location) always runs in the current session. Each background session
+loads the installed package; to use a development copy instead, pass
+`worker_setup = function() pkgload::load_all("path/to/perceptdelta")`.
+
+## Step 4: compare the answers with the instrumental categories
+
+`compare_perception()` runs every comparison for one location:
+
+1. **Match.** A respondent who has lived locally for 25 years, with final
+   year 2025, experienced 2001-2025. They get the instrumental category of
+   the window starting in 2001.
+2. **Delta.** For each respondent, delta = answer - instrumental category.
+3. **Summarise.** It computes these summaries:
+   * `obs_nMAE`: weighted mean absolute delta divided by
+     `n_categories - 1` (6 here), from 0 (perfect agreement) to 1;
+   * `obs_nMBE`: weighted mean delta divided by `n_categories - 1`, from -1
+     to 1. Positive means answers lean towards the high end of the scale
+     compared with the instruments.
+   * `flip_rate`: share of respondents on the opposite side of the neutral
+     answer from the instruments;
+   * the share agreeing on the direction of change, and Cohen's kappa
+     (`direction_kappa`, agreement beyond chance).
+
+**Weighting.** Respondents with the same matched start year share an
+instrumental category within a comparison. With
+`weighted_method = "equal_start_year"` (the default), summaries are computed
+within each matched start year and then averaged equally. The alternatives
+are:
+
+* `"respondent_weighted"`: every respondent counts equally.
+* `"inverse_frequency"`: weights each respondent by 1 / (respondents with
+  the same start year).
+* `"equal_start_window"`: weights blocks of several start years equally.
+
+**Missing windows.** When no window starts in a respondent's exact year,
+the latest earlier start year is used. If the desired start precedes all
+windows, the earliest available start is used. The gap limit applies to the
+absolute difference between desired and matched start years; set
+`max_start_year_gap = 0` for exact matches only.
+
+```{r}
+perc <- compare_perception(
+  inst$summary_df, example_inputs$survey, cfg, "EX_COUNTY",
+  weighted_method = "equal_start_year", n_null = 2000, seed = 123
+)
+perc$metrics[, c("Variable", "n", "n_start_years", "obs_nMAE", "obs_nMBE", "flip_rate", "direction_kappa")]
+```
+
+To use the categories of another trend method, set `trend_method`, for
+example `trend_method = "ols_slope"`; for the Mann-Kendall significance
+categories, set `category = "pvalue"`.
+
+### Perception nulls
+
+Each observed nMAE and nMBE is compared with three null distributions.
+Each null uses `n_null` simulated surveys of the same respondents, keeping
+instrumental categories and the chosen weighting fixed:
+
+* **random-answer null** (`uniform` in the column names): every answer is
+  equally likely;
+* **observed-answer null** (`emp`): answers drawn from the weighted empirical
+  proportions, independently of the respondent's instrumental category;
+* **response-bias null** (`biased`): probabilities are
+  `(1 - lambda) / n_categories + lambda * bias_profile`, for each value of
+  `lambda_grid`.
+
+`obs_pct_<null>_left` is the percentage of simulated surveys with an nMAE
+at or below the observed one. A small percentage indicates closer agreement
+than most draws under that null. The corresponding nMBE percentile measures
+signed bias: a low left-tail percentile indicates more negative bias,
+rather than closer agreement.
+
+```{r}
+perc$null_comparison[, c(
+  "Variable", "lambda", "obs_nMAE", "obs_pct_uniform_left",
+  "obs_pct_emp_left", "obs_pct_biased_left"
+)]
+```
+
+**Choosing the bias profile.** The bias profile describes respondents who
+prefer certain answers regardless of the record. `make_bias_profile()`
+builds it, and there are three ways to set it:
+
+1. **Default** (`bias_profile = NULL`): the two end categories and the
+   neutral categories are favoured. Each end category has weight 36, each
+   neutral category 44, and every other category 21, scaled to sum to 1.
+2. **Your own favoured categories**: name them, and optionally give their
+   probabilities.
+3. **A complete profile**: pass any vector of `n_categories` probabilities
+   that sums to 1.
+
+```{r}
+make_bias_profile() # default, 1-7 scale
+make_bias_profile(6) # default, 1-6 scale: 1, 3, 4, and 6 favoured
+
+# Respondents who favour the two highest answers
+favour_high <- make_bias_profile(7, favoured_categories = 6:7, favoured_probs = c(0.25, 0.25))
+favour_high
+
+perc_high <- compare_perception(
+  inst$summary_df, example_inputs$survey, cfg, "EX_COUNTY",
+  n_null = 2000, bias_profile = favour_high
+)
+perc_high$null_comparison[, c("Variable", "lambda", "obs_pct_biased_left")]
+```
+
+## Step 5: figures
+
+Each figure shows one variable or one comparison and is returned as a
+ggplot object. Add `file = "name.png"` to any call to also save it.
+
+**Observed values and trend line** for one window:
+
+```{r}
+temp_job <- jobs[[which(vapply(jobs, `[[`, "", "Variable") == "meananomanntemp")]]
+pj <- temp_job$plot_jobs[[which(vapply(temp_job$plot_jobs, `[[`, "", "period") == "1976-2025")]]
+plot_trend_timeseries(temp_job$windows[["1976-2025"]], temp_job$Region, temp_job$Variable, "1976-2025", cfg)
+```
+
+**Observed trend among the simulated trends** for the same window. The
+point is the observed Sen slope. The bars are the simulated slopes,
+coloured by category on the variable's own scale (before applying
+`Direction`).
+
+```{r}
+plot_null_density(pj$sim_slopes, pj$obs_slope, temp_job$Region, temp_job$Variable, "1976-2025",
+  cfg,
+  summary_stats_text = pj$summary_stats_text
+)
+```
+
+**Answers against instrumental categories.** Cells on the dotted diagonal
+are respondents whose answer equals the instrumental category. Cells to the
+right of it are respondents whose answer is higher on the scale.
+
+```{r, fig.width = 9, fig.height = 6.5}
+m <- perc$mappings[[1]] # the first comparison
+plot_confusion(m)
+plot_direction_confusion(m)
+```
+
+**Observed nMAE and nMBE against simulated surveys.** The black point is
+the observed value. The light histogram is the observed-answer null; the
+dark one is the random-answer null (left) or the response-bias null with
+lambda = 0.5 (right).
+
+```{r}
+plot_null_overlay(m, "nMAE", comparison = "uniform")
+plot_null_overlay(m, "nMBE", comparison = 0.5)
+```
+
+**Instrumental categories by start year, next to the answers.** The top
+panel shows the category of each window for each trend method. The bottom
+panel counts the respondents matched to each start year, by answer.
+
+```{r, fig.width = 10, fig.height = 6}
+plot_trend_method_categories(m)
+```
+
+## Step 6: save the results
+
+`write_results_csv()` saves every result table as a plain CSV file. The
+saving functions export figures for the selected series, windows, and
+comparisons into one folder, with the location, variable, and figure type
+in each file name.
+
+```{r}
+out_dir <- file.path(tempdir(), "perceptdelta_example")
+csv_files <- c(
+  write_results_csv(inst, out_dir, prefix = "instrumental_"),
+  write_results_csv(perc, out_dir, prefix = "perception_")
+)
+basename(csv_files)
+
+fig_files <- c(
+  save_instrumental_figures(jobs, file.path(out_dir, "figures"), cfg, periods = c("1952-2025", "1976-2025", "2001-2025")),
+  save_perception_figures(perc, file.path(out_dir, "figures"))
+)
+head(basename(fig_files))
+```
+
+## Method assumptions
+
+* **Annual spacing.** Non-finite observations are removed. Sen slopes and
+  ARIMA fits treat the retained observations as consecutive annual values;
+  missing calendar years are not filled.
+* **Category ties.** The empirical CDF counts simulated trends at or below
+  the observed trend, so an observed trend equal to every simulated trend
+  gets the highest category.
+* **Conditional perception nulls.** Only answers are randomised; the
+  instrumental categories stay as observed.
+* **Reproducibility.** Results depend on the inputs, the settings, the
+  software versions, `base_seed` (instrumental simulations), and `seed`
+  (perception nulls, drawn comparison by comparison in a fixed order).
+* **Missing durations.** Respondents without a local duration are dropped,
+  with a message reporting their number.

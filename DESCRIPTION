@@ -1,0 +1,54 @@
+Package: perceptdelta
+Title: Perception-Delta-Instrumental (PDI) Analysis of Climate Trends and Perceptions
+Version: 0.1.0
+Authors@R: c(
+    person("Lu", "Zhou", , "lz12@email.sc.edu", role = c("aut", "cre", "cph"),
+           comment = "Department of Statistics, University of South Carolina"),
+    person(c("Gregory", "J."), "Carbone", role = c("aut", "cph"),
+           comment = "Department of Geography, HVRI, University of South Carolina"),
+    person(c("April", "L."), "Hiscox", role = c("aut", "cph"),
+           comment = "Department of Geography, HVRI, University of South Carolina")
+  )
+Description: Implements the Perception-Delta-Instrumental (PDI) framework,
+    which quantifies differences between survey perceptions and
+    instrumental climate trends. Empirical ranks under a fitted ARIMA null
+    place annual-series trends on the ordinal answer scale of the survey
+    (seven categories by default), oriented to the question wording. Local
+    duration matches respondents to available trend windows. Differences
+    (delta = perceived - measured) are summarised with
+    normalised mean absolute and mean bias errors, agreement, and directional
+    metrics. Perception nulls keep instrumental categories fixed and draw
+    answers from uniform probabilities, weighted empirical proportions, or
+    a mixture of uniform probabilities and a supplied bias profile.
+License: MIT + file LICENSE
+URL: https://github.com/stellazx938/perceptdelta
+BugReports: https://github.com/stellazx938/perceptdelta/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Depends:
+    R (>= 4.3)
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Imports: 
+    cowplot,
+    dplyr,
+    forecast,
+    ggplot2,
+    graphics,
+    grid,
+    parallel,
+    purrr,
+    rlang,
+    stats,
+    stringr,
+    tibble,
+    tidyr,
+    trend,
+    utils
+LazyData: true
+VignetteBuilder: knitr

@@ -1,0 +1,7 @@
+^data-raw$
+^\.local$
+^IMPLEMENTATION_PLAN\.md$
+^\.gitignore$
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$

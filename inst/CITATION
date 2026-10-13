@@ -1,0 +1,36 @@
+bibentry(
+  bibtype = "Article",
+  header = "To cite the method, please use:",
+  title = "A probabilistic framework for matching climate perceptions to instrumental trends across space and time",
+  author = c(
+    person(c("Gregory", "J."), "Carbone"), person(c("April", "L."), "Hiscox"),
+    person(c("Christine", "M."), "Albano"), person("Erich", "Seamon"), person("Lu", "Zhou"),
+    person("Farirai", "Rusere"), person("Enoch", "Adom"), person("Andrew", "Kliskey"),
+    person(c("Beatrice", "L."), "Gordon"), person(c("Brett", "W."), "Robertson"),
+    person("Gwyneth", "Waddington")
+  ),
+  journal = "Climate Risk Management",
+  year = "2026",
+  note = "Under review",
+  textVersion = paste(
+    "Carbone, G. J., Hiscox, A. L., Albano, C. M., Seamon, E., Zhou, L., Rusere, F.,",
+    "Adom, E., Kliskey, A., Gordon, B. L., Robertson, B. W., and Waddington, G.",
+    "A probabilistic framework for matching climate perceptions to instrumental trends",
+    "across space and time. Climate Risk Management, under review."
+  )
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = "To cite the software, please use:",
+  title = "perceptdelta: Perception-Delta-Instrumental (PDI) Analysis of Climate Trends and Perceptions",
+  author = c(person("Lu", "Zhou"), person(c("Gregory", "J."), "Carbone"), person(c("April", "L."), "Hiscox")),
+  year = "2026",
+  note = "R package version 0.1.0",
+  url = "https://github.com/stellazx938/perceptdelta",
+  textVersion = paste(
+    "Zhou, L., Carbone, G. J., and Hiscox, A. L. (2026).",
+    "perceptdelta: Perception-Delta-Instrumental (PDI) Analysis of Climate Trends and Perceptions.",
+    "R package version 0.1.0. https://github.com/stellazx938/perceptdelta"
+  )
+)
