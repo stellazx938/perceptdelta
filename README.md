@@ -37,12 +37,11 @@ default.
 The package provides the method as a set of functions, figures for one
 variable or comparison at a time, and plain CSV outputs.
 
-> **Status:** version 0.1.0, private during manuscript review.
+> **Status:** version 0.1.0. The associated manuscript is under review.
 
 ## Installation
 
-From the private GitHub repository (requires access and a personal access
-token in `GITHUB_PAT`):
+Install from GitHub:
 
 ```r
 # install.packages("remotes")
