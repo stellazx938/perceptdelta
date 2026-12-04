@@ -68,8 +68,8 @@ categories.}
 
 \item{lambda_grid}{Mixing proportions of the response-bias null.}
 
-\item{seed}{Random seed set before the simulations. Use \code{NULL} to keep
-the current random state.}
+\item{seed}{Random seed set before the simulations. With \code{NULL}, simulations
+continue from the existing random-number stream without resetting it.}
 
 \item{min_pairs}{Smallest number of matched respondents needed to analyse
 a comparison.}
@@ -147,5 +147,7 @@ inst <- data.frame(
 
 res <- compare_perception(inst, example_inputs$survey, cfg, "EX_COUNTY", n_null = 200)
 res$metrics[, c("Variable", "n", "obs_nMAE", "obs_nMBE")]
-res$null_comparison[, c("lambda", "obs_pct_uniform_left", "obs_pct_emp_left", "obs_pct_biased_left")]
+res$null_comparison[, c(
+  "lambda", "obs_pct_uniform_left", "obs_pct_emp_left", "obs_pct_biased_left"
+)]
 }

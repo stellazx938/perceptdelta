@@ -220,8 +220,9 @@ The neutral categories are used in three places:
   and anything else in them.
 
 The instrumental categories themselves always use
-`floor(n_categories * p) + 1`, and nMAE and nMBE are divided by
-`n_categories - 1`, so they still range from 0 to 1 and -1 to 1.
+`floor(n_categories * p) + 1`, capped at `n_categories`. nMAE and nMBE
+are divided by `n_categories - 1`, so they range from 0 to 1 and -1 to 1,
+respectively.
 
 ## Step 2: read the annual data
 

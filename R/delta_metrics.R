@@ -456,7 +456,8 @@ calculate_directional_alignment <- function(paired_df = NULL,
 #' @examples
 #' pairs <- data.frame(matched_start_year = c(1990, 1990, 2000), perceived = c(5, 6, 7))
 #' get_weighted_category_probs(pairs) # each respondent counts equally
-#' get_weighted_category_probs(pairs, weighted_method = "equal_start_year") # each start year counts equally
+#' # Each start year counts equally
+#' get_weighted_category_probs(pairs, weighted_method = "equal_start_year")
 get_weighted_category_probs <- function(paired_df, value_col = "perceived",
                                         weighted_method = "respondent_weighted",
                                         start_col = "matched_start_year", n_categories = 7) {
@@ -544,8 +545,8 @@ get_weighted_category_probs <- function(paired_df, value_col = "perceived",
 #'   neutral categories; call [make_bias_profile()] yourself to favour other
 #'   categories.
 #' @param lambda_grid Mixing proportions of the response-bias null.
-#' @param seed Random seed set before the simulations. Use `NULL` to keep
-#'   the current random state.
+#' @param seed Random seed set before the simulations. With `NULL`, simulations
+#'   continue from the existing random-number stream without resetting it.
 #' @param min_pairs Smallest number of matched respondents needed to analyse
 #'   a comparison.
 #'
@@ -586,7 +587,9 @@ get_weighted_category_probs <- function(paired_df, value_col = "perceived",
 #'
 #' res <- compare_perception(inst, example_inputs$survey, cfg, "EX_COUNTY", n_null = 200)
 #' res$metrics[, c("Variable", "n", "obs_nMAE", "obs_nMBE")]
-#' res$null_comparison[, c("lambda", "obs_pct_uniform_left", "obs_pct_emp_left", "obs_pct_biased_left")]
+#' res$null_comparison[, c(
+#'   "lambda", "obs_pct_uniform_left", "obs_pct_emp_left", "obs_pct_biased_left"
+#' )]
 compare_perception <- function(instrument_summary,
                                survey,
                                config,

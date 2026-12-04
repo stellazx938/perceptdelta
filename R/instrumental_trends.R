@@ -318,10 +318,16 @@ format_window_summary_stats <- function(x, digits = 3) {
 #' )
 #'
 #' # Every variable linked to question SC6
-#' select_analysis_variables(cfg, selected_survey_questions = "SC6", announce = FALSE)$selected_variables
+#' select_analysis_variables(
+#'   cfg,
+#'   selected_survey_questions = "SC6", announce = FALSE
+#' )$selected_variables
 #'
 #' # One variable, chosen by name
-#' select_analysis_variables(cfg, selected_variables = "meananomanntemp", announce = FALSE)$selected_variables
+#' select_analysis_variables(
+#'   cfg,
+#'   selected_variables = "meananomanntemp", announce = FALSE
+#' )$selected_variables
 select_analysis_variables <- function(config,
                                       selected_survey_questions = NULL,
                                       selected_variables = NULL,
@@ -501,7 +507,8 @@ standardise_variable_metadata <- function(variable_metadata) {
 #' dir <- tempfile()
 #' dir.create(dir)
 #' write.csv(example_inputs$annual_metrics,
-#'   file.path(dir, "ExampleAnnualMetrics.csv"), row.names = FALSE
+#'   file.path(dir, "ExampleAnnualMetrics.csv"),
+#'   row.names = FALSE
 #' )
 #' prep <- prepare_selected_series(
 #'   sel, dir,
@@ -1074,16 +1081,18 @@ combine_instrumental_results <- function(job_results) {
 #' listed in `export`. With `parallel_workers = 1`, or when there is only one
 #' row (for example a single variable at a single location), the jobs run
 #' one after another in the current session and no background sessions are
-#' started. Results do not depend on the number of workers because each
-#' series sets its own seed.
+#' started. When `fun` calls [analyze_instrumental_series()], per-series
+#' seeds make simulation draws independent of worker count for fixed inputs,
+#' settings, and software versions. Other functions must manage their own
+#' random seeds.
 #'
 #' @param combo_df A data frame with one row per job, usually `combo_df`
 #'   from [prepare_selected_series()].
 #' @param fun A function taking one row and returning that job's result,
 #'   usually a call to [analyze_instrumental_series()].
 #' @param parallel_workers Number of background R sessions (default 4). Use
-#'   `1` to run without parallel sessions. Values above the number of cores
-#'   ([parallel::detectCores()]) slow the run down rather than speed it up.
+#'   `1` to run without parallel sessions. More workers than available cores
+#'   ([parallel::detectCores()]) can increase overhead and memory use.
 #' @param export A named list of objects that `fun` uses and that the
 #'   background sessions need, for example
 #'   `list(prep = prep, cfg = cfg)`. Not needed when the jobs run in the
