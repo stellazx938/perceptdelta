@@ -3,7 +3,8 @@ Title: Perception-Delta-Instrumental (PDI) Analysis of Climate Trends and Percep
 Version: 0.1.0
 Authors@R: c(
     person("Lu", "Zhou", , "lz12@email.sc.edu", role = c("aut", "cre", "cph"),
-           comment = "Department of Statistics, University of South Carolina"),
+           comment = c(ORCID = "0009-0006-9358-4181",
+                       affiliation = "Department of Statistics, University of South Carolina")),
     person(c("Gregory", "J."), "Carbone", role = c("aut", "cph"),
            comment = "Department of Geography, HVRI, University of South Carolina"),
     person(c("April", "L."), "Hiscox", role = c("aut", "cph"),

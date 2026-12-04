@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: >-
+  If you use perceptdelta in your research, please cite both the associated
+  methodological paper and the R package described in the README.
+type: software
+title: >-
+  perceptdelta: Perception-Delta-Instrumental (PDI)
+  Analysis of Climate Trends and Perceptions
+authors:
+  - given-names: "Lu"
+    family-names: "Zhou"
+    affiliation: "University of South Carolina"
+    orcid: "https://orcid.org/0009-0006-9358-4181"
+  - given-names: "Gregory J."
+    family-names: "Carbone"
+    affiliation: "University of South Carolina"
+  - given-names: "April L."
+    family-names: "Hiscox"
+    affiliation: "University of South Carolina"
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/stellazx938/perceptdelta"
+url: "https://github.com/stellazx938/perceptdelta"
+keywords:
+  - R package
+  - climate perceptions
+  - climate trends
+  - statistical computing

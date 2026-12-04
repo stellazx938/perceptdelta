@@ -37,12 +37,11 @@ default.
 The package provides the method as a set of functions, figures for one
 variable or comparison at a time, and plain CSV outputs.
 
-> **Status:** version 0.1.0, private during manuscript review.
+> **Status:** version 0.1.0. The associated manuscript is under review.
 
 ## Installation
 
-From the private GitHub repository (requires access and a personal access
-token in `GITHUB_PAT`):
+Install from GitHub:
 
 ```r
 # install.packages("remotes")
@@ -109,25 +108,43 @@ a larger configuration example and other answer scales.
 
 ## Citation
 
-If you use perceptdelta, please cite the manuscript:
+The R package perceptdelta implements the methodology described in the associated paper.
+If you use the package in your research, please cite both the methodological
+paper and the R package below.
 
-> Carbone, G. J., Hiscox, A. L., Albano, C. M., Seamon, E., Zhou, L.,
-> Rusere, F., Adom, E., Kliskey, A., Gordon, B. L., Robertson, B. W., and
-> Waddington, G. A probabilistic framework for matching climate perceptions
-> to instrumental trends across space and time. *Climate Risk Management*,
-> under review.
+Methodological paper:
 
-and the package:
+> Carbone, G. J., Hiscox, A. L., Albano, C., Seamon, E., Zhou, L.,
+> Rusere, F., Adom, E., Kliskey, A., Gordon, B., Robertson, B. W., and
+> Waddington, G. (2026). *A probabilistic framework for matching climate
+> perceptions to instrumental trends across space and time*. SSRN preprint.
+> https://doi.org/10.2139/ssrn.7344547
 
-> Zhou, L., Carbone, G. J., and Hiscox, A. L. (2026). perceptdelta:
-> Perception-Delta-Instrumental (PDI) Analysis of Climate Trends and
-> Perceptions. R package version 0.1.0.
+R package:
 
-`citation("perceptdelta")` gives both entries.
+> Zhou, L., Carbone, G. J., and Hiscox, A. L. (2026).
+> *perceptdelta: Perception-Delta-Instrumental (PDI) Analysis of Climate
+> Trends and Perceptions*. R package version 0.1.0.
+> https://github.com/stellazx938/perceptdelta
+
+The associated manuscript is currently under review.
+
+Both references are available in R:
+
+```r
+citation("perceptdelta")
+```
+
+To obtain the BibTeX entries:
+
+```r
+toBibtex(citation("perceptdelta"))
+```
 
 ## Authors
 
-- Lu Zhou (maintainer, <lz12@email.sc.edu>), Department of Statistics,
+- Lu Zhou (maintainer, <lz12@email.sc.edu>,
+  [ORCID](https://orcid.org/0009-0006-9358-4181)), Department of Statistics,
   McCausland College of Arts and Sciences, University of South Carolina,
   Columbia, SC, USA
 - Gregory J. Carbone, Department of Geography, HVRI, McCausland College of
