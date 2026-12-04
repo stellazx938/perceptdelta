@@ -38,5 +38,7 @@ export(simulate_perceived_from_probs)
 export(to_int_category)
 export(trend_estimate)
 export(write_results_csv)
-importFrom(rlang,.data)
-importFrom(rlang,.env)
+importFrom(rlang,
+  .data,
+  .env
+)

@@ -39,5 +39,6 @@ instrumental trend.
 \examples{
 pairs <- data.frame(matched_start_year = c(1990, 1990, 2000), perceived = c(5, 6, 7))
 get_weighted_category_probs(pairs) # each respondent counts equally
-get_weighted_category_probs(pairs, weighted_method = "equal_start_year") # each start year counts equally
+# Each start year counts equally
+get_weighted_category_probs(pairs, weighted_method = "equal_start_year")
 }

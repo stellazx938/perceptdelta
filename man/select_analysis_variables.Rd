@@ -46,8 +46,12 @@ cfg <- build_analysis_config(
 )
 
 # Every variable linked to question SC6
-select_analysis_variables(cfg, selected_survey_questions = "SC6", announce = FALSE)$selected_variables
+select_analysis_variables(
+  cfg, selected_survey_questions = "SC6", announce = FALSE
+)$selected_variables
 
 # One variable, chosen by name
-select_analysis_variables(cfg, selected_variables = "meananomanntemp", announce = FALSE)$selected_variables
+select_analysis_variables(
+  cfg, selected_variables = "meananomanntemp", announce = FALSE
+)$selected_variables
 }

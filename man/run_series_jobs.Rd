@@ -20,8 +20,8 @@ from \code{\link[=prepare_selected_series]{prepare_selected_series()}}.}
 usually a call to \code{\link[=analyze_instrumental_series]{analyze_instrumental_series()}}.}
 
 \item{parallel_workers}{Number of background R sessions (default 4). Use
-\code{1} to run without parallel sessions. Values above the number of cores
-(\code{\link[parallel:detectCores]{parallel::detectCores()}}) slow the run down rather than speed it up.}
+\code{1} to run without parallel sessions. More workers than available cores
+(\code{\link[parallel:detectCores]{parallel::detectCores()}}) can increase overhead and memory use.}
 
 \item{export}{A named list of objects that \code{fun} uses and that the
 background sessions need, for example
@@ -45,8 +45,10 @@ row); each session runs \code{worker_setup} and receives copies of the objects
 listed in \code{export}. With \code{parallel_workers = 1}, or when there is only one
 row (for example a single variable at a single location), the jobs run
 one after another in the current session and no background sessions are
-started. Results do not depend on the number of workers because each
-series sets its own seed.
+started. When \code{fun} calls \code{\link[=analyze_instrumental_series]{analyze_instrumental_series()}}, per-series
+seeds make simulation draws independent of worker count for fixed inputs,
+settings, and software versions. Other functions must manage their own
+random seeds.
 }
 \examples{
 jobs <- data.frame(x = 1:3)
